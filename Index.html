@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>To-Do List Dashboard</title>
+    <style>
+        /* CSS Styles */
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f0f0;
+        }
+        .container {
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 20px;
+            background-color: #fff;
+            border: 1px solid #ddd;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+        .todo-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .todo-item {
+            padding: 10px;
+            border-bottom: 1px solid #ccc;
+        }
+        .todo-item:last-child {
+            border-bottom: none;
+        }
+        .todo-item.completed {
+            text-decoration: line-through;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>To-Do List Dashboard</h1>
+        <input id="todo-input" type="text" placeholder="Add new task">
+        <button id="add-todo-btn">Add Task</button>
+        <ul id="todo-list" class="todo-list"></ul>
+    </div>
+
+    <script>
+        // JavaScript Code
+        let todoList = [];
+        const todoInput = document.getElementById('todo-input');
+        const addTodoBtn = document.getElementById('add-todo-btn');
+        const todoListElement = document.getElementById('todo-list');
+
+        // Add event listener to add task button
+        addTodoBtn.addEventListener('click', addTodo);
+
+        // Function to add new task
+        function addTodo() {
+            const todoText = todoInput.value.trim();
+            if (todoText !== '') {
+                const newTodo = {
+                    text: todoText,
+                    completed: false
+                };
+                todoList.push(newTodo);
+                renderTodoList();
+                todoInput.value = '';
+            }
+        }
+
+        // Function to render todo list
+        function renderTodoList() {
+            todoListElement.innerHTML = '';
+            todoList.forEach((todo, index) => {
+                const todoItem = document.createElement('li');
+                todoItem.classList.add('todo-item');
+                if (todo.completed) {
+                    todoItem.classList.add('completed');
+                }
+                todoItem.innerHTML = `
+                    <input type="checkbox" data-index="${index}" ${todo.completed ? 'checked' : ''}>
+                    <span>${todo.text}</span>
+                    <button class="delete-btn" data-index="${index}">Delete</button>
+                `;
+                todoListElement.appendChild(todoItem);
+            });
+        }
+
+        // Add event listener to todo list
+        todoListElement.addEventListener('click', (e) => {
+            if (e.target.tagName === 'INPUT') {
+                const index = e.target.dataset.index;
+                todoList[index].completed = !todoList[index].completed;
+                renderTodoList();
+            } else if (e.target.classList.contains('delete-btn')) {
+                const index = e.target.dataset.index;
+                todoList.splice(index, 1);
+                renderTodoList();
+            }
+        });
+    </script>
+</body>
+</html>
